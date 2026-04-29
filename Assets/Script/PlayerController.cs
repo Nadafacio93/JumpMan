@@ -1,9 +1,16 @@
 
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
+    public static PlayerController Instance; //Método Singleton
+
+    [SerializeField] private TextMeshProUGUI gameOverText; //Variável Game Over
+    [SerializeField] private ParticleSystem explosionParticle; //Partículas de explosão
+    [SerializeField] private ParticleSystem particula; //Partículas de poeira nos pés
+
     private Rigidbody playerRb;
 
     public float gravityModifier = 1f;
@@ -16,6 +23,15 @@ public class PlayerController : MonoBehaviour
     //Game Over
     public bool gameOver = false;
 
+    private void Awake()
+    {
+        //Singleton
+        if (Instance == null)
+            Instance = this;
+        else
+            Destroy(gameObject);
+    }
+
     private void Start()
     { 
         playerRb = GetComponent<Rigidbody>();
@@ -26,6 +42,7 @@ public class PlayerController : MonoBehaviour
     {
         if(value.isPressed && isOnGround)
         {
+            particula.Stop(); //Parar as partículas de poeira
             playerRb.AddForce(
                 Vector3.up * jumpForce,ForceMode.Impulse);
 
@@ -36,24 +53,25 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-
    private void OnCollisionEnter(Collision collision)
     {
-        if(collision.gameObject.CompareTag("Ground"))
+        if (collision.gameObject.CompareTag("Ground"))
         {
+            particula.Play(); //Voltar as partículas de poeira
             isOnGround = true;
         }
         //Morte do jogador
         if (collision.gameObject.CompareTag("Obstacle"))
         {
+            particula.Stop(); //Parar as partículas de poeira
             gameOver = true;
-            Debug.Log("Game Over!");
+            gameOverText.gameObject.SetActive(true);
+            explosionParticle.Play();
+            Destroy(collision.gameObject);
             playerAnim.SetBool("Death_b", true);
             playerAnim.SetInteger("DeathType_int", 1);
         }
     }
-
-
 
     void FixedUpdate()
     {
