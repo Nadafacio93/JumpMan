@@ -11,6 +11,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private ParticleSystem explosionParticle; //Partículas de explosão
     [SerializeField] private ParticleSystem particula; //Partículas de poeira nos pés
 
+    private AudioSource playerAudio;
     private Rigidbody playerRb;
 
     public float gravityModifier = 1f;
@@ -36,12 +37,14 @@ public class PlayerController : MonoBehaviour
     { 
         playerRb = GetComponent<Rigidbody>();
         playerAnim = GetComponent<Animator>();
+        playerAudio = GetComponent<AudioSource>();
     }
 
     public void OnJump(InputValue value)
     {
         if(value.isPressed && isOnGround)
         {
+            playerAudio.PlayOneShot(playerAudio.clip, 1.0f);
             particula.Stop(); //Parar as partículas de poeira
             playerRb.AddForce(
                 Vector3.up * jumpForce,ForceMode.Impulse);
